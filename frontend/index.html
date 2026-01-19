@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAI Testnet Faucet</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body>
+    <!-- Testnet Banner -->
+    <div class="testnet-banner">
+        <span class="testnet-badge">TESTNET</span>
+        <span>This is a public test network. Tokens have no real value.</span>
+        <a href="https://discord.gg/xai" target="_blank" class="testnet-link">Join Discord</a>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <h1>XAI Testnet Faucet <span class="network-tag">xai-testnet-1</span></h1>
+                <p class="subtitle">Get test tokens for XAI blockchain development</p>
+                <p class="access-notice">Devnet/Testnet is currently by request only.</p>
+                <div class="access-links">
+                    <a href="https://github.com/xai-blockchain/xai/issues/new?template=testnet-access.yml" target="_blank">Request via GitHub</a>
+                    <a href="mailto:dev@xaiblockchain.com">Email dev@xaiblockchain.com</a>
+                    <a href="https://discord.gg/xai" target="_blank">Request via Discord</a>
+                </div>
+            </div>
+            <div class="header-links">
+                <a href="https://artifacts.xaiblockchain.com/index.html" target="_blank" class="header-link">Artifacts</a>
+                <a href="https://testnet-explorer.xaiblockchain.com" target="_blank" class="header-link">Explorer</a>
+            </div>
+            <div class="network-status" id="networkStatus">
+                <span class="status-dot"></span>
+                <span class="status-text">Checking network...</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="card">
+                <div class="card-header">
+                    <h2>Request Test Tokens</h2>
+                    <div class="info-badge">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
+                        </svg>
+                        <span id="faucetAmount">200</span> XAI per request
+                    </div>
+                </div>
+
+                <form id="faucetForm">
+                    <div class="form-group">
+                        <label for="address">
+                            Wallet Address
+                            <span class="required">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="address"
+                            name="address"
+                            placeholder="xaitest1..."
+                            required
+                            pattern="^xaitest1[a-z2-7]{32}$"
+                            autocomplete="off"
+                        >
+                        <small class="help-text">Enter your XAI testnet address (starts with xaitest1)</small>
+                        <div class="error-message" id="addressError"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="cf-turnstile"
+                             data-sitekey="0x4AAAAAACKf6uarL6THWONQ"
+                             data-callback="onCaptchaSuccess"
+                             data-expired-callback="onCaptchaExpired">
+                        </div>
+                        <div class="error-message" id="captchaError"></div>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="btn-primary" disabled>
+                        <span class="btn-text">Request Tokens</span>
+                        <span class="btn-loading" style="display: none;">
+                            <svg class="spinner" viewBox="0 0 50 50">
+                                <circle cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                            </svg>
+                            Processing...
+                        </span>
+                    </button>
+
+                    <div class="rate-limit-info" id="rateLimitInfo">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/>
+                            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/>
+                        </svg>
+                        <span>4-hour cooldown between requests. Max 2 per wallet / 5 per IP daily.</span>
+                    </div>
+                </form>
+
+                <div class="alert alert-success" id="successAlert" style="display: none;">
+                    <div class="alert-icon">&#10003;</div>
+                    <div class="alert-content">
+                        <h3>Tokens Sent Successfully!</h3>
+                        <p id="successMessage"></p>
+                        <a href="#" id="txLink" target="_blank" class="tx-link">View Transaction</a>
+                    </div>
+                </div>
+
+                <div class="alert alert-error" id="errorAlert" style="display: none;">
+                    <div class="alert-icon">&#10007;</div>
+                    <div class="alert-content">
+                        <h3>Request Failed</h3>
+                        <p id="errorMessage"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Need a wallet?</h2>
+                </div>
+                <p class="help-text">Never share your recovery phrase or private key. We will never ask for it.</p>
+                <ul class="notice-list">
+                    <li><a href="/wallet.html">Create a testnet wallet in your browser</a></li>
+                    <li><a href="https://github.com/xai-blockchain/xai/blob/main/docs/WALLET.md" target="_blank" rel="noopener">CLI (developers): xai wallet create</a></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Important</h2>
+                </div>
+                <ul class="notice-list">
+                    <li>Testnet only. Tokens have no real value. Do not reuse mainnet keys.</li>
+                    <li>4-hour cooldown between requests per wallet.</li>
+                    <li>Max 2 requests per wallet / 5 per IP within 24 hours.</li>
+                    <li>Daily faucet cap is 40,000 XAI and resets at 12:00am EST.</li>
+                    <li>Max wallet balance for eligibility: 1,000 XAI.</li>
+                    <li>Testnet balances may reset without notice.</li>
+                </ul>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-icon">&#128167;</div>
+                    <h3>Daily Remaining</h3>
+                    <p class="info-value" id="dailyRemaining">Loading...</p>
+                    <small>XAI available today</small>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">&#128200;</div>
+                    <h3>Total Requests</h3>
+                    <p class="info-value" id="totalRequests">Loading...</p>
+                    <small>Since launch</small>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">&#128101;</div>
+                    <h3>Unique Recipients</h3>
+                    <p class="info-value" id="uniqueRecipients">Loading...</p>
+                    <small>All time</small>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-icon">&#128337;</div>
+                    <h3>Uptime</h3>
+                    <p class="info-value" id="uptime">Loading...</p>
+                    <small>Since restart</small>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <div class="footer-links">
+                <a href="https://github.com/xai-blockchain" target="_blank">GitHub</a>
+                <a href="https://github.com/xai-blockchain/testnets" target="_blank">Testnet Docs</a>
+                <a href="https://discord.gg/xai" target="_blank">Discord</a>
+                <a href="https://testnet-explorer.xaiblockchain.com" target="_blank">Block Explorer</a>
+                <a href="https://artifacts.xaiblockchain.com/index.html" target="_blank">Artifacts</a>
+            </div>
+            <p class="footer-text">XAI Testnet Faucet | Chain ID: xai-testnet-1 | For Development Use Only</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

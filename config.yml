@@ -1,0 +1,29 @@
+# XAI Testnet Faucet - Canonical Configuration
+# This file contains the authoritative faucet settings.
+# The .env.example in xai/docker/faucet/ is the deployment template.
+
+network:
+  chain_id: xai-mvp-testnet-1
+  allowed_prefixes:
+    - xai
+
+dispense:
+  amount: 200                    # XAI per request
+  max_recipient_balance: 1000    # Max balance to receive faucet funds
+
+rate_limits:
+  address:
+    cooldown_seconds: 14400      # 4 hours between requests per address
+    max_per_day: 2               # Max 2 requests per address per 24hr window
+  ip:
+    cooldown_seconds: 86400      # 24 hours between requests per IP
+    max_per_window: 5            # Max 5 requests per IP per window
+    window_seconds: 86400        # 24 hour window
+
+supply:
+  daily_cap: 40000               # Total XAI dispensed per 24hr period
+  reset_hour_utc: 5              # Daily reset at 05:00 UTC
+
+security:
+  require_captcha: true
+  captcha_provider: turnstile    # Cloudflare Turnstile
