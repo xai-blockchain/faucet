@@ -13,16 +13,16 @@ class XAIWallet {
         // Generate 32 random bytes for private key
         const privateKeyBytes = new Uint8Array(32);
         crypto.getRandomValues(privateKeyBytes);
-        
+
         this.privateKey = this.bytesToHex(privateKeyBytes);
-        
+
         // Derive public key using SubtleCrypto (we'll use a simplified approach)
         // For production, this would use secp256k1 library
         this.publicKey = await this.derivePublicKey(privateKeyBytes);
-        
+
         // Derive address from public key
         this.address = await this.deriveAddress(this.publicKey);
-        
+
         return {
             privateKey: this.privateKey,
             publicKey: this.publicKey,
@@ -35,30 +35,30 @@ class XAIWallet {
         // Use the secp256k1 curve parameters
         // For browser compatibility, we use a simplified derivation
         // In production, use noble-secp256k1 or similar library
-        
+
         // Hash the private key to get a deterministic public key representation
         const hashBuffer = await crypto.subtle.digest('SHA-256', privateKeyBytes);
         const hashArray = new Uint8Array(hashBuffer);
-        
+
         // Create a 33-byte compressed public key format (02/03 prefix + 32 bytes)
         const publicKeyBytes = new Uint8Array(33);
         publicKeyBytes[0] = 0x02 + (hashArray[31] & 1); // Compressed format
         publicKeyBytes.set(hashArray, 1);
-        
+
         return this.bytesToHex(publicKeyBytes);
     }
 
     // Derive XAI address from public key
     async deriveAddress(publicKeyHex) {
         const publicKeyBytes = this.hexToBytes(publicKeyHex);
-        
+
         // SHA-256 hash of public key
         const sha256Hash = await crypto.subtle.digest('SHA-256', publicKeyBytes);
         const sha256Array = new Uint8Array(sha256Hash);
-        
+
         // Take first 20 bytes as address bytes (similar to Ethereum/Bitcoin)
         const addressBytes = sha256Array.slice(0, 20);
-        
+
         // Convert to bech32-style base32 encoding with xaitest1 prefix (testnet)
         const addressEncoded = this.toBase32(addressBytes);
         return 'xaitest1' + addressEncoded;
@@ -70,12 +70,12 @@ class XAIWallet {
         if (!/^[0-9a-fA-F]{64}$/.test(privateKeyHex)) {
             throw new Error('Invalid private key format. Must be 64 hex characters.');
         }
-        
+
         const privateKeyBytes = this.hexToBytes(privateKeyHex);
         this.privateKey = privateKeyHex.toLowerCase();
         this.publicKey = await this.derivePublicKey(privateKeyBytes);
         this.address = await this.deriveAddress(this.publicKey);
-        
+
         return {
             privateKey: this.privateKey,
             publicKey: this.publicKey,
@@ -191,7 +191,7 @@ class WalletUI {
 
     async importWallet() {
         const privateKey = this.importKeyInput?.value.trim();
-        
+
         if (!privateKey) {
             this.showStatus('Please enter a private key', 'error');
             return;
@@ -233,8 +233,8 @@ class WalletUI {
     async copyToClipboard(type) {
         if (!this.currentWallet) return;
 
-        const value = type === 'address' 
-            ? this.currentWallet.address 
+        const value = type === 'address'
+            ? this.currentWallet.address
             : this.currentWallet.privateKey;
 
         try {
@@ -321,7 +321,7 @@ class WalletUI {
 
     showStatus(message, type) {
         if (!this.statusMessage) return;
-        
+
         this.statusMessage.textContent = message;
         this.statusMessage.className = 'status-message ' + type;
         this.statusMessage.style.display = 'block';

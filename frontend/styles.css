@@ -560,20 +560,20 @@ footer {
     .container {
         padding: 1rem;
     }
-    
+
     .logo h1 {
         font-size: 1.5rem;
     }
-    
+
     header {
         flex-direction: column;
         align-items: flex-start;
     }
-    
+
     .header-links {
         width: 100%;
     }
-    
+
     .network-status {
         width: 100%;
         justify-content: center;
